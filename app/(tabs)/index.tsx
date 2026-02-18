@@ -1,98 +1,114 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import {
+  View,
+  Text,
+  Button,
+  StyleSheet,
+  useWindowDimensions,
+  ScrollView,
+  FlatList,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Header from "@/components/Header";
+import HeroBanner from "@/components/HeroBanner";
+import { Image } from "expo-image";
+import ProductCard from "@/components/ProductCard";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const categories = [
+    "https://ik.imagekit.io/jf33aeziv/2148445672.jpg",
+    "https://ik.imagekit.io/jf33aeziv/2147825040.jpg",
+    "https://ik.imagekit.io/jf33aeziv/92642.jpg",
+    "https://ik.imagekit.io/jf33aeziv/2148737510.jpg",
+    "https://ik.imagekit.io/jf33aeziv/2148329773.jpg",
+    "https://ik.imagekit.io/jf33aeziv/2148817360.jpg",
+  ];
+  const data = [1, 2, 4, 3, 5, 6, 7, 8];
+  const { width } = useWindowDimensions();
+  const columns = 3;
+  const gap = 12;
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const ITEM_SIZE = (width - 32 - gap * (columns - 1)) / columns;
+  return (
+    <SafeAreaView style={styles.safe} edges={["left", "right", "top"]}>
+      <View style={styles.container}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 24 }}
+        >
+          <Header />
+          <HeroBanner />
+          <View style={styles.categories}>
+            <Text style={{ fontSize: 20, fontWeight: "600", marginBottom: 14 }}>
+              Categories
+            </Text>
+            <View style={styles.grid}>
+              {categories.map((item, index) => (
+                <View
+                  key={index}
+                  style={[styles.card, { width: ITEM_SIZE, height: ITEM_SIZE }]}
+                >
+                  <Image
+                    source={{ uri: item }}
+                    style={styles.image}
+                    contentFit="cover"
+                  />
+                </View>
+              ))}
+            </View>
+          </View>
+          <View style={styles.trending}>
+            <Text style={{ fontSize: 20, fontWeight: "600", marginBottom: 14 }}>
+              Trending Products
+            </Text>
+            <View style={styles.trendingProducts}>
+              {data.map((item, index) => (
+                <View key={index} style={{width: width/2 - 24}}>
+                  <ProductCard />
+                </View>
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  safe: {
+    flex: 1,
+    backgroundColor: "#fff",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  container: {
+    flex: 1,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  categories: {
+    marginTop: 14,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  
+  card: {
+    borderRadius: 10,
+    overflow: "hidden",
+    backgroundColor: "#e2e8f0",
+  },
+  
+  image: {
+    width: "100%",
+    height: "100%",
+  },
+  
+  trending: {
+    marginTop: 14,
+  },
+  trendingProducts: {
+    paddingBottom: 16,
+    flexDirection: "row",
+    flexWrap: 'wrap',
+    gap: 14,
   },
 });
